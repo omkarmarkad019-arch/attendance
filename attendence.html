@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>75% Attendance Calculator</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #1e293b;
+      padding: 28px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    h2 { margin-top: 0; text-align: center; color: #38bdf8; }
+    label { display: block; margin-top: 14px; font-size: 14px; color: #cbd5e1; }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #7dd3fc; }
+    .result {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #0f172a;
+      display: none;
+      line-height: 1.5;
+    }
+    .safe { border-left: 4px solid #22c55e; }
+    .danger { border-left: 4px solid #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>75% Attendance Tracker</h2>
+
+    <label for="attended">Lectures Attended</label>
+    <input type="number" id="attended" placeholder min="0" />
+
+    <label for="conducted">Lectures Conducted</label>
+    <input type="number" id="conducted" placeholder min="1" />
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    function calculate() {
+      const attended = parseInt(document.getElementById("attended").value);
+      const conducted = parseInt(document.getElementById("conducted").value);
+      const resultBox = document.getElementById("result");
+
+      if (isNaN(attended) || isNaN(conducted) || conducted <= 0 || attended < 0 || attended > conducted) {
+        resultBox.style.display = "block";
+        resultBox.className = "result danger";
+        resultBox.innerHTML = "⚠️ Please enter valid lecture numbers (Attended ≤ Conducted).";
+        return;
+      }
+
+      const currentPct = (attended / conducted) * 100;
+      resultBox.style.display = "block";
+
+      if (currentPct >= 75) {
+        const canSkip = Math.floor((4 * attended - 3 * conducted) / 3);
+        resultBox.className = "result safe";
+        resultBox.innerHTML = `
+          <strong>Current Attendance: ${currentPct.toFixed(2)}%</strong><br>
+          ✅ You are safe! You can skip <strong>${canSkip}</strong> upcoming lecture(s).
+        `;
+      } else {
+        const needed = 3 * conducted - 4 * attended;
+        resultBox.className = "result danger";
+        resultBox.innerHTML = `
+          <strong>Current Attendance: ${currentPct.toFixed(2)}%</strong><br>
+          🚨 You need to attend <strong>${needed}</strong> more consecutive lecture(s) to reach 75%.
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
